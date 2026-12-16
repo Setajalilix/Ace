@@ -24,7 +24,7 @@ class TimeBlockController extends Controller
             'goal_id' => $request->validated('goal_id'),
         ]);
 
-        return back()->with('success', 'Time block created.');
+        return back()->with('success', 'بلوک زمانی ایجاد شد.');
     }
 
     public function start(Request $request, TimeBlock $timeBlock, TimeBlockService $service)
@@ -32,7 +32,7 @@ class TimeBlockController extends Controller
         abort_unless($timeBlock->user_id === $request->user()->id, 403);
         $service->start($timeBlock);
 
-        return back()->with('success', 'Block started.');
+        return back()->with('success', 'بلوک شروع شد.');
     }
 
     public function complete(Request $request, TimeBlock $timeBlock, TimeBlockService $service)
@@ -41,10 +41,10 @@ class TimeBlockController extends Controller
         $service->complete($timeBlock);
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Block completed.']);
+            return response()->json(['message' => 'بلوک تکمیل شد.']);
         }
 
-        return back()->with('success', 'Block completed.');
+        return back()->with('success', 'بلوک تکمیل شد.');
     }
 
     public function reschedule(RescheduleTimeBlockRequest $request, TimeBlock $timeBlock, TimeBlockService $service)
@@ -58,7 +58,7 @@ class TimeBlockController extends Controller
             $request->validated('end_time'),
         );
 
-        return back()->with('success', 'Block rescheduled.');
+        return back()->with('success', 'بلوک زمان‌بندی مجدد شد.');
     }
 
     public function destroy(Request $request, TimeBlock $timeBlock)
@@ -66,6 +66,6 @@ class TimeBlockController extends Controller
         abort_unless($timeBlock->user_id === $request->user()->id, 403);
         $timeBlock->delete();
 
-        return back()->with('success', 'Time block deleted.');
+        return back()->with('success', 'بلوک زمانی حذف شد.');
     }
 }

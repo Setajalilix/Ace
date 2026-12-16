@@ -13,11 +13,11 @@ enum EventRecurrence: string
     public function label(): string
     {
         return match ($this) {
-            self::None => 'Does not repeat',
-            self::Daily => 'Every day',
-            self::Weekly => 'Every week',
-            self::Weekdays => 'Weekdays (Sat–Wed)',
-            self::Monthly => 'Every month',
+            self::None => 'تکرار نمی‌شود',
+            self::Daily => 'هر روز',
+            self::Weekly => 'هر هفته',
+            self::Weekdays => 'روزهای کاری (شنبه تا چهارشنبه)',
+            self::Monthly => 'هر ماه',
         };
     }
 }

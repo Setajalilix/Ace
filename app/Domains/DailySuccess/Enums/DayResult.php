@@ -11,9 +11,9 @@ enum DayResult: string
     public function label(): string
     {
         return match ($this) {
-            self::Success => 'Successful',
-            self::Average => 'Average',
-            self::Failed => 'Failed',
+            self::Success => 'موفق',
+            self::Average => 'متوسط',
+            self::Failed => 'ناموفق',
         };
     }
 

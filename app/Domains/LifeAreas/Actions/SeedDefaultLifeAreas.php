@@ -10,10 +10,10 @@ class SeedDefaultLifeAreas
     public function execute(User $user): void
     {
         $areas = [
-            ['name' => 'Work', 'slug' => 'work', 'color' => '#6366f1', 'sort_order' => 1],
-            ['name' => 'Personal', 'slug' => 'personal', 'color' => '#8b5cf6', 'sort_order' => 2],
-            ['name' => 'Health', 'slug' => 'health', 'color' => '#10b981', 'sort_order' => 3],
-            ['name' => 'Family', 'slug' => 'family', 'color' => '#f59e0b', 'sort_order' => 4],
+            ['name' => 'کار', 'slug' => 'work', 'color' => '#6366f1', 'sort_order' => 1],
+            ['name' => 'شخصی', 'slug' => 'personal', 'color' => '#8b5cf6', 'sort_order' => 2],
+            ['name' => 'سلامت', 'slug' => 'health', 'color' => '#10b981', 'sort_order' => 3],
+            ['name' => 'خانواده', 'slug' => 'family', 'color' => '#f59e0b', 'sort_order' => 4],
         ];
 
         foreach ($areas as $area) {

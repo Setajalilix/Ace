@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,11 +17,11 @@
         <h1 class="text-2xl font-semibold mb-2">@yield('title')</h1>
         <p class="text-[#A8958B] text-sm leading-relaxed mb-8">@yield('message')</p>
         <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="{{ url('/') }}" class="btn-primary">Back to Today</a>
+            <a href="{{ url('/') }}" class="btn-primary">بازگشت به امروز</a>
             @hasSection('secondary')
                 @yield('secondary')
             @else
-                <button type="button" onclick="history.back()" class="btn-secondary">Go back</button>
+                <button type="button" onclick="history.back()" class="btn-secondary">بازگشت</button>
             @endif
         </div>
     </div>

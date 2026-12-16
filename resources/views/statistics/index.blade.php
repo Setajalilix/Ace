@@ -1,21 +1,21 @@
 @extends('layouts.app')
-@section('title', 'Statistics — '.config('app.name'))
+@section('title', 'آمار — '.config('app.name'))
 @section('content')
 <div class="mb-6">
-    <h1 class="page-title">Statistics</h1>
-    <p class="text-sm text-[#A8958B] mt-1">Your progress at a glance</p>
+    <h1 class="page-title">آمار</h1>
+    <p class="text-sm text-[#A8958B] mt-1">پیشرفتتان در یک نگاه</p>
 </div>
 
 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="card"><p class="text-xs text-[#A8958B]">Monthly Success</p><p class="text-2xl font-semibold mt-1 text-[#C47D5A]">{{ $daily_success_rate }}%</p></div>
-    <div class="card"><p class="text-xs text-[#A8958B]">Completed Today</p><p class="text-2xl font-semibold mt-1 text-[#7BAE7F]">{{ $tasks_completed_today }}</p></div>
-    <div class="card"><p class="text-xs text-[#A8958B]">Pending Tasks</p><p class="text-2xl font-semibold mt-1 text-[#6B9BD1]">{{ $tasks_pending }}</p></div>
-    <div class="card"><p class="text-xs text-[#A8958B]">Active Goals</p><p class="text-2xl font-semibold mt-1 text-[#E6A23C]">{{ $active_goals }}</p></div>
+    <div class="card"><p class="text-xs text-[#A8958B]">موفقیت ماهانه</p><p class="text-2xl font-semibold mt-1 text-[#C47D5A]">{{ $daily_success_rate }}%</p></div>
+    <div class="card"><p class="text-xs text-[#A8958B]">تکمیل‌شده امروز</p><p class="text-2xl font-semibold mt-1 text-[#7BAE7F]">{{ $tasks_completed_today }}</p></div>
+    <div class="card"><p class="text-xs text-[#A8958B]">وظایف در انتظار</p><p class="text-2xl font-semibold mt-1 text-[#6B9BD1]">{{ $tasks_pending }}</p></div>
+    <div class="card"><p class="text-xs text-[#A8958B]">اهداف فعال</p><p class="text-2xl font-semibold mt-1 text-[#E6A23C]">{{ $active_goals }}</p></div>
 </div>
 
 <div class="grid lg:grid-cols-2 gap-6">
     <div class="card">
-        <h3 class="section-label mb-4">Life Area Balance (30 days)</h3>
+        <h3 class="section-label mb-4">تعادل حوزه‌های زندگی (۳۰ روز)</h3>
         @forelse($life_area_balance as $area)
             <div class="mb-3">
                 <div class="flex justify-between text-sm mb-1">
@@ -30,12 +30,12 @@
                 </div>
             </div>
         @empty
-            <p class="text-sm text-[#A8958B]">Complete tasks to see balance.</p>
+            <p class="text-sm text-[#A8958B]">برای دیدن تعادل، وظایف را تکمیل کنید.</p>
         @endforelse
     </div>
 
     <div class="card">
-        <h3 class="section-label mb-4">Weekly Completion</h3>
+        <h3 class="section-label mb-4">تکمیل هفتگی</h3>
         <div class="flex items-end gap-2 h-36 px-1">
             @php $barColors = ['#C47D5A', '#E8836B', '#E6A23C', '#7BAE7F', '#6B9BD1', '#C47D5A', '#A86545']; @endphp
             @foreach($weekly_completion as $day => $pct)
@@ -51,25 +51,25 @@
     </div>
 
     <div class="card">
-        <h3 class="section-label mb-4">Habit Consistency</h3>
+        <h3 class="section-label mb-4">ثبات عادت‌ها</h3>
         @forelse($habit_consistency as $habit => $pct)
             <div class="py-2 border-b border-[#EDE5DA] last:border-0">
                 <div class="flex justify-between text-sm mb-1"><span>{{ $habit }}</span><span class="text-[#7BAE7F] font-medium">{{ $pct }}%</span></div>
                 <div class="h-1.5 bg-[#F3EDE4] rounded-full"><div class="h-full bg-[#7BAE7F] rounded-full" style="width: {{ $pct }}%"></div></div>
             </div>
         @empty
-            <p class="text-sm text-[#A8958B]">No habits tracked.</p>
+            <p class="text-sm text-[#A8958B]">عادتی پیگیری نشده است.</p>
         @endforelse
     </div>
 
     <div class="card">
-        <h3 class="section-label mb-4">Time by Category</h3>
+        <h3 class="section-label mb-4">زمان بر اساس دسته</h3>
         @forelse($time_by_category as $cat => $count)
             <div class="flex justify-between text-sm py-2 border-b border-[#EDE5DA] last:border-0">
-                <span>{{ $cat }}</span><span class="text-[#6B9BD1] font-medium">{{ $count }} blocks</span>
+                <span>{{ $cat }}</span><span class="text-[#6B9BD1] font-medium">{{ $count }} بلوک</span>
             </div>
         @empty
-            <p class="text-sm text-[#A8958B]">No time blocks yet.</p>
+            <p class="text-sm text-[#A8958B]">هنوز بلوک زمانی ندارید.</p>
         @endforelse
     </div>
 </div>

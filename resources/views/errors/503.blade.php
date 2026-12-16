@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '503')
 @section('emoji', '🛠')
-@section('title', 'Be right back')
-@section('message', 'Ace is temporarily unavailable for maintenance. Please check back soon.')
+@section('title', 'به‌زودی برمی‌گردیم')
+@section('message', 'Ace موقتاً برای نگهداری در دسترس نیست. لطفاً کمی بعد دوباره سر بزنید.')

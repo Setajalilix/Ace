@@ -38,12 +38,12 @@ class GoalController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Goal created.',
+                'message' => 'هدف ایجاد شد.',
                 'goal' => $this->goalPayload($goal),
             ]);
         }
 
-        return redirect()->route('goals.index')->with('success', 'Goal created.');
+        return redirect()->route('goals.index')->with('success', 'هدف ایجاد شد.');
     }
 
     public function show(Request $request, Goal $goal)
@@ -78,12 +78,12 @@ class GoalController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Goal updated.',
+                'message' => 'هدف به‌روزرسانی شد.',
                 'goal' => $this->goalPayload($goal->fresh()),
             ]);
         }
 
-        return redirect()->route('goals.index')->with('success', 'Goal updated.');
+        return redirect()->route('goals.index')->with('success', 'هدف به‌روزرسانی شد.');
     }
 
     public function destroy(Request $request, Goal $goal)
@@ -92,10 +92,10 @@ class GoalController extends Controller
         $goal->delete();
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Goal deleted.']);
+            return response()->json(['message' => 'هدف حذف شد.']);
         }
 
-        return back()->with('success', 'Goal deleted.');
+        return back()->with('success', 'هدف حذف شد.');
     }
 
     private function goalPayload(Goal $goal): array

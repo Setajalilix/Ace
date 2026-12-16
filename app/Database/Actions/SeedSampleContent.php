@@ -23,10 +23,10 @@ class SeedSampleContent
         }
 
         $goal = Goal::firstOrCreate(
-            ['user_id' => $user->id, 'title' => 'Build a balanced life'],
+            ['user_id' => $user->id, 'title' => 'ساخت زندگی متعادل'],
             [
                 'life_area_id' => $work->id,
-                'why' => 'Live with clarity and intention.',
+                'why' => 'با وضوح و نیت زندگی کنم.',
                 'type' => GoalType::Quarterly,
                 'target_date' => now()->addMonths(3),
                 'progress' => 15,
@@ -36,10 +36,10 @@ class SeedSampleContent
         $today = today();
 
         foreach ([
-            ['title' => 'Review today\'s top 3 priorities', 'priority' => TaskPriority::P1],
-            ['title' => 'Process inbox to zero', 'priority' => TaskPriority::P2],
-            ['title' => 'Write evening reflection', 'priority' => TaskPriority::P2],
-            ['title' => 'Read for 20 minutes', 'priority' => TaskPriority::P3],
+            ['title' => 'مرور ۳ اولویت اصلی امروز', 'priority' => TaskPriority::P1],
+            ['title' => 'خالی کردن صندوق ورودی', 'priority' => TaskPriority::P2],
+            ['title' => 'نوشتن تأمل شبانه', 'priority' => TaskPriority::P2],
+            ['title' => '۲۰ دقیقه مطالعه', 'priority' => TaskPriority::P3],
         ] as $data) {
             Task::firstOrCreate(
                 ['user_id' => $user->id, 'title' => $data['title'], 'due_date' => $today],
@@ -53,10 +53,10 @@ class SeedSampleContent
         }
 
         foreach ([
-            ['title' => 'Morning meditation', 'color' => '#C47D5A', 'type' => 'checkbox'],
-            ['title' => 'Drink 8 glasses of water', 'color' => '#6B9BD1', 'type' => 'counter', 'target_count' => 8],
-            ['title' => 'Read 30 pages', 'color' => '#7BAE7F', 'type' => 'counter', 'target_count' => 30],
-            ['title' => 'Deep work timer', 'color' => '#E8A838', 'type' => 'timer', 'target_minutes' => 25, 'daily_increment' => 5],
+            ['title' => 'مدیتیشن صبحگاهی', 'color' => '#C47D5A', 'type' => 'checkbox'],
+            ['title' => 'نوشیدن ۸ لیوان آب', 'color' => '#6B9BD1', 'type' => 'counter', 'target_count' => 8],
+            ['title' => 'خواندن ۳۰ صفحه', 'color' => '#7BAE7F', 'type' => 'counter', 'target_count' => 30],
+            ['title' => 'تایمر کار عمیق', 'color' => '#E8A838', 'type' => 'timer', 'target_minutes' => 25, 'daily_increment' => 5],
         ] as $data) {
             Habit::firstOrCreate(
                 ['user_id' => $user->id, 'title' => $data['title']],

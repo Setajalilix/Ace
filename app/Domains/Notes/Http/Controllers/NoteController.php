@@ -32,7 +32,7 @@ class NoteController extends Controller
             'type' => NoteType::from($request->validated('type') ?? 'quick'),
         ]);
 
-        return back()->with('success', 'Note saved.');
+        return back()->with('success', 'یادداشت ذخیره شد.');
     }
 
     public function update(UpdateNoteRequest $request, Note $note)
@@ -40,7 +40,7 @@ class NoteController extends Controller
         abort_unless($note->user_id === $request->user()->id, 403);
         $note->update($request->validated());
 
-        return back()->with('success', 'Note updated.');
+        return back()->with('success', 'یادداشت به‌روزرسانی شد.');
     }
 
     public function destroy(Request $request, Note $note)
@@ -48,7 +48,7 @@ class NoteController extends Controller
         abort_unless($note->user_id === $request->user()->id, 403);
         $note->delete();
 
-        return back()->with('success', 'Note deleted.');
+        return back()->with('success', 'یادداشت حذف شد.');
     }
 
     public function preview(Request $request, Note $note)

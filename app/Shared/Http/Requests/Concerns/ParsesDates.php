@@ -53,11 +53,11 @@ trait ParsesDates
         return null;
     }
 
-    protected function requireResolvedDate($validator, string $prefix, string $label): void
+    protected function requireResolvedDate($validator, string $prefix, string $label = 'تاریخ'): void
     {
         $validator->after(function ($validator) use ($prefix, $label) {
             if (! $this->resolvedDate($prefix)) {
-                $validator->errors()->add($prefix, "The {$label} field is required.");
+                $validator->errors()->add($prefix, "فیلد {$label} الزامی است.");
             }
         });
     }

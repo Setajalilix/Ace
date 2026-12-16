@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '404')
 @section('emoji', '🔍')
-@section('title', 'Page not found')
-@section('message', 'This page doesn\'t exist or may have been moved. Let\'s get you back on track.')
+@section('title', 'صفحه پیدا نشد')
+@section('message', 'این صفحه وجود ندارد یا جابه‌جا شده است. بیایید به مسیر درست برگردیم.')

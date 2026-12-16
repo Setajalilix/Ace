@@ -13,11 +13,11 @@ enum KanbanColumn: string
     public function label(): string
     {
         return match ($this) {
-            self::Backlog => 'Backlog',
-            self::Next => 'Next',
-            self::Doing => 'Doing',
-            self::Waiting => 'Waiting',
-            self::Done => 'Done',
+            self::Backlog => 'بک‌لاگ',
+            self::Next => 'آماده انجام',
+            self::Doing => 'در حال انجام',
+            self::Waiting => 'در انتظار',
+            self::Done => 'انجام‌شده',
         };
     }
 

@@ -103,4 +103,9 @@ class Task extends Model
             ->orderBy('priority')
             ->orderByDesc('updated_at');
     }
+
+    public function scopeNotCompleted($query)
+    {
+        return $query->where('status', '!=', TaskStatus::Completed);
+    }
 }

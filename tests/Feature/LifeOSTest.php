@@ -89,7 +89,7 @@ class LifeOSTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('planner.today'))
             ->assertOk()
-            ->assertSee('Today');
+            ->assertSee('امروز');
     }
 
     public function test_registration_seeds_life_areas(): void
@@ -110,9 +110,9 @@ class LifeOSTest extends TestCase
         $this->actingAs($this->user)
             ->get(route('settings.index'))
             ->assertOk()
-            ->assertSee('Settings')
+            ->assertSee('تنظیمات')
             ->assertSee($this->user->name)
-            ->assertSee('Life areas');
+            ->assertSee('حوزه‌های زندگی');
     }
 
     public function test_user_can_update_profile(): void
@@ -232,5 +232,36 @@ class LifeOSTest extends TestCase
         $this->assertTrue($service->occursOn($event, $saturday->copy()->subDays(3))); // Wednesday
         $this->assertFalse($service->occursOn($event, $saturday->copy()->subDay())); // Friday
         $this->assertFalse($service->occursOn($event, $saturday->copy()->subDays(2))); // Thursday
+    }
+
+    public function test_completed_tasks_hidden_from_calendar_month_and_week(): void
+    {
+        Task::create([
+            'user_id' => $this->user->id,
+            'title' => 'Done task hidden',
+            'priority' => TaskPriority::P2,
+            'status' => TaskStatus::Completed,
+            'due_date' => today(),
+        ]);
+
+        Task::create([
+            'user_id' => $this->user->id,
+            'title' => 'Active task visible',
+            'priority' => TaskPriority::P1,
+            'status' => TaskStatus::Pending,
+            'due_date' => today(),
+        ]);
+
+        $this->actingAs($this->user)
+            ->get(route('calendar.index', ['view' => 'month', 'date' => today()->toDateString()]))
+            ->assertOk()
+            ->assertSee('Active task visible')
+            ->assertDontSee('Done task hidden');
+
+        $this->actingAs($this->user)
+            ->get(route('calendar.index', ['view' => 'week', 'date' => today()->toDateString()]))
+            ->assertOk()
+            ->assertSee('Active task visible')
+            ->assertDontSee('Done task hidden');
     }
 }

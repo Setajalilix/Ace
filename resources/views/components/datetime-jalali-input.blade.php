@@ -1,4 +1,4 @@
-@props(['name' => 'start_date', 'timeName' => 'start_time', 'dateLabel' => 'Date', 'timeLabel' => 'Time', 'dateValue' => null, 'timeValue' => null])
+@props(['name' => 'start_date', 'timeName' => 'start_time', 'dateLabel' => 'تاریخ', 'timeLabel' => 'ساعت', 'dateValue' => null, 'timeValue' => null])
 
 <div class="space-y-3">
     <x-date-input :name="$name" :label="$dateLabel" :value="$dateValue" />

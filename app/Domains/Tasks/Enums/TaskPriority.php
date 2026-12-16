@@ -11,9 +11,9 @@ enum TaskPriority: int
     public function label(): string
     {
         return match ($this) {
-            self::P1 => 'Must today',
-            self::P2 => 'Should do',
-            self::P3 => 'Optional',
+            self::P1 => 'باید امروز',
+            self::P2 => 'باید انجام شود',
+            self::P3 => 'اختیاری',
         };
     }
 

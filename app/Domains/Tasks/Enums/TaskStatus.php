@@ -13,11 +13,11 @@ enum TaskStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending',
-            self::InProgress => 'In Progress',
-            self::Completed => 'Completed',
-            self::Cancelled => 'Cancelled',
-            self::Delayed => 'Suspended',
+            self::Pending => 'در انتظار',
+            self::InProgress => 'در حال انجام',
+            self::Completed => 'انجام‌شده',
+            self::Cancelled => 'لغو شده',
+            self::Delayed => 'معلق',
         };
     }
 

@@ -11,19 +11,19 @@ class EventRecurrenceService
     public function label(?string $recurrenceRule): string
     {
         if (! $recurrenceRule || $this->recurrenceType($recurrenceRule) === 'none') {
-            return 'Does not repeat';
+            return 'تکرار نمی‌شود';
         }
 
         $data = json_decode($recurrenceRule, true) ?: [];
         $type = $data['type'] ?? 'none';
 
         return match ($type) {
-            'daily' => 'Every day',
-            'weekly' => 'Every week',
-            'weekdays' => 'Weekdays (Sat–Wed)',
-            'monthly' => 'Every month',
+            'daily' => 'هر روز',
+            'weekly' => 'هر هفته',
+            'weekdays' => 'روزهای کاری (شنبه تا چهارشنبه)',
+            'monthly' => 'هر ماه',
             'custom' => $this->customLabel($data),
-            default => 'Does not repeat',
+            default => 'تکرار نمی‌شود',
         };
     }
 
@@ -109,14 +109,21 @@ class EventRecurrenceService
     {
         $interval = $data['interval'] ?? 1;
         $unit = $data['unit'] ?? 'week';
+        $unitLabel = match ($unit) {
+            'day' => 'روز',
+            'week' => 'هفته',
+            'month' => 'ماه',
+            default => $unit,
+        };
 
         if ($unit === 'week' && ! empty($data['days'])) {
-            $days = collect($data['days'])->map(fn ($d) => Carbon::now()->startOfWeek()->addDays($d)->format('D'))->join(', ');
+            $dayNames = [0 => 'یکشنبه', 1 => 'دوشنبه', 2 => 'سه‌شنبه', 3 => 'چهارشنبه', 4 => 'پنجشنبه', 5 => 'جمعه', 6 => 'شنبه'];
+            $days = collect($data['days'])->map(fn ($d) => $dayNames[(int) $d] ?? $d)->join('، ');
 
-            return "Every {$interval} week(s) on {$days}";
+            return "هر {$interval} {$unitLabel} در {$days}";
         }
 
-        return "Every {$interval} {$unit}(s)";
+        return "هر {$interval} {$unitLabel}";
     }
 
     private function matchesCustom(array $data, Carbon $date, Carbon $start): bool

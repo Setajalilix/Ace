@@ -19,7 +19,7 @@ class UpdatePasswordRequest extends LifeOSRequest
     public function messages(): array
     {
         return [
-            'current_password.current_password' => 'Your current password is incorrect.',
+            'current_password.current_password' => 'رمز عبور فعلی اشتباه است.',
         ];
     }
 }

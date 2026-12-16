@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '500')
 @section('emoji', '⚡')
-@section('title', 'Something went wrong')
-@section('message', 'We hit an unexpected error. Try again in a moment — your data is safe.')
+@section('title', 'مشکلی پیش آمد')
+@section('message', 'با خطای غیرمنتظره‌ای روبه‌رو شدیم. کمی بعد دوباره تلاش کنید — داده‌هایتان امن است.')

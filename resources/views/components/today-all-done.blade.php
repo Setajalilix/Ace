@@ -7,9 +7,9 @@
             </svg>
         </div>
     </div>
-    <h2 class="text-xl sm:text-2xl font-semibold text-[#3D3229] mb-2">All clear for today</h2>
+    <h2 class="text-xl sm:text-2xl font-semibold text-[#3D3229] mb-2">امروز همه وظایف تموم شد</h2>
     <p class="text-sm text-[#A8958B] max-w-sm mx-auto leading-relaxed">
-        Every task is done. Take a breath, enjoy the calm, or use the extra space for something you love.
+        همه وظایف انجام شده. یک نفس عمیق بکش، از آرامش لذت ببر، یا وقت اضافه رو برای چیزی که دوست داری بگذار.
     </p>
     <div class="flex justify-center gap-2 mt-6">
         <span class="today-all-done__spark today-all-done__spark--1">✦</span>

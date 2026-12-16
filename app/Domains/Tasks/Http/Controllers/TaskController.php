@@ -72,12 +72,12 @@ class TaskController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Task created.',
+                'message' => 'وظیفه ایجاد شد.',
                 'task' => $this->taskPayload($task->fresh(['lifeArea', 'goal'])),
             ]);
         }
 
-        return redirect()->back()->with('success', 'Task created.');
+        return redirect()->back()->with('success', 'وظیفه ایجاد شد.');
     }
 
     public function edit(Request $request, Task $task)
@@ -119,12 +119,12 @@ class TaskController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Task updated.',
+                'message' => 'وظیفه به‌روزرسانی شد.',
                 'task' => $this->taskPayload($task->fresh(['lifeArea', 'goal'])),
             ]);
         }
 
-        return redirect()->route('tasks.index')->with('success', 'Task updated.');
+        return redirect()->route('tasks.index')->with('success', 'وظیفه به‌روزرسانی شد.');
     }
 
     public function destroy(Request $request, Task $task)
@@ -132,7 +132,11 @@ class TaskController extends Controller
         abort_unless($task->user_id === $request->user()->id, 403);
         $task->delete();
 
-        return back()->with('success', 'Task deleted.');
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'وظیفه حذف شد.']);
+        }
+
+        return back()->with('success', 'وظیفه حذف شد.');
     }
 
     public function complete(Request $request, Task $task, CompleteTask $completeTask)
@@ -141,10 +145,10 @@ class TaskController extends Controller
         $completeTask->execute($task, $request->user());
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Task completed.', 'completed' => true]);
+            return response()->json(['message' => 'وظیفه انجام شد.', 'completed' => true]);
         }
 
-        return back()->with('success', 'Task completed.');
+        return back()->with('success', 'وظیفه انجام شد.');
     }
 
     public function start(Request $request, Task $task)
@@ -157,10 +161,10 @@ class TaskController extends Controller
         ]);
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Task started.', 'status' => 'in_progress']);
+            return response()->json(['message' => 'وظیفه شروع شد.', 'status' => 'in_progress']);
         }
 
-        return back()->with('success', 'Task started.');
+        return back()->with('success', 'وظیفه شروع شد.');
     }
 
     public function toTimeBlock(ScheduleTaskTimeBlockRequest $request, Task $task, ScheduleTaskAsTimeBlock $action)
@@ -176,14 +180,14 @@ class TaskController extends Controller
         );
 
         $message = sprintf(
-            'Time block set: %s · %s–%s',
+            'بلوک زمانی تنظیم شد: %s · %s–%s',
             $block->date->format('M j'),
             substr($block->start_time, 0, 5),
             substr($block->end_time, 0, 5),
         );
 
         if ($request->boolean('repeat_daily')) {
-            $message .= ' (repeats daily at this time)';
+            $message .= ' (هر روز در این ساعت تکرار می‌شود)';
         }
 
         if ($request->expectsJson()) {

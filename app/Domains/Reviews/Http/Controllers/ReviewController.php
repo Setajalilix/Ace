@@ -34,7 +34,7 @@ class ReviewController extends Controller
             ['content' => $request->validated('content')]
         );
 
-        return back()->with('success', 'Weekly review saved.');
+        return back()->with('success', 'مرور هفتگی ذخیره شد.');
     }
 
     public function monthly(Request $request, StatisticsService $stats, DailySuccessService $dailySuccess)
@@ -64,6 +64,6 @@ class ReviewController extends Controller
             ['content' => $request->validated('content')]
         );
 
-        return back()->with('success', 'Monthly review saved.');
+        return back()->with('success', 'مرور ماهانه ذخیره شد.');
     }
 }

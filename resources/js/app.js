@@ -7,7 +7,9 @@ function csrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 }
 
-async function acePost(url, { method = 'POST', body = null, form = null } = {}) {
+async function acePost(url, { method = 'POST', body = null, form = null, silent = false } = {}) {
+    if (!silent) aceSetLoading(1);
+
     const headers = {
         Accept: 'application/json',
         'X-CSRF-TOKEN': csrfToken(),
@@ -28,23 +30,101 @@ async function acePost(url, { method = 'POST', body = null, form = null } = {}) 
         payload = JSON.stringify(body);
     }
 
-    const response = await fetch(url, { method: verb, headers, body: payload });
+    try {
+        const response = await fetch(url, { method: verb, headers, body: payload });
 
-    if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        const firstFieldError = error.errors ? Object.values(error.errors).flat()[0] : null;
-        throw new Error(firstFieldError ?? error.message ?? 'Something went wrong');
+        if (!response.ok) {
+            const error = await response.json().catch(() => ({}));
+            const firstFieldError = error.errors ? Object.values(error.errors).flat()[0] : null;
+            throw new Error(firstFieldError ?? error.message ?? 'مشکلی پیش آمد');
+        }
+
+        return response.json();
+    } finally {
+        if (!silent) aceSetLoading(-1);
     }
-
-    return response.json();
 }
 
 function aceToast(message, type = 'success') {
     window.dispatchEvent(new CustomEvent('ace:toast', { detail: { message, type } }));
 }
 
+let aceLoadingCount = 0;
+let aceLoadingVisibleTimer = null;
+const ACE_LOADER_DELAY_MS = 400;
+const ACE_LOADER_MAX_MS = 12000;
+
+function aceSetLoading(delta) {
+    aceLoadingCount = Math.max(0, aceLoadingCount + delta);
+    const active = aceLoadingCount > 0;
+    window.dispatchEvent(new CustomEvent('ace:loading', { detail: { active } }));
+
+    if (active) {
+        clearTimeout(aceLoadingVisibleTimer);
+        aceLoadingVisibleTimer = setTimeout(() => {
+            if (aceLoadingCount > 0) {
+                window.dispatchEvent(new CustomEvent('ace:loading-visible', { detail: { active: true } }));
+            }
+        }, ACE_LOADER_DELAY_MS);
+
+        clearTimeout(window._aceLoaderMaxTimer);
+        window._aceLoaderMaxTimer = setTimeout(() => {
+            if (aceLoadingCount > 0) {
+                aceLoadingCount = 0;
+                window.dispatchEvent(new CustomEvent('ace:loading', { detail: { active: false } }));
+                window.dispatchEvent(new CustomEvent('ace:loading-visible', { detail: { active: false } }));
+            }
+        }, ACE_LOADER_MAX_MS);
+    } else {
+        clearTimeout(aceLoadingVisibleTimer);
+        clearTimeout(window._aceLoaderMaxTimer);
+        window.dispatchEvent(new CustomEvent('ace:loading-visible', { detail: { active: false } }));
+    }
+}
+
+function aceResetLoading() {
+    aceLoadingCount = 0;
+    clearTimeout(aceLoadingVisibleTimer);
+    clearTimeout(window._aceLoaderMaxTimer);
+    window.dispatchEvent(new CustomEvent('ace:loading', { detail: { active: false } }));
+    window.dispatchEvent(new CustomEvent('ace:loading-visible', { detail: { active: false } }));
+}
+
 window.acePost = acePost;
 window.aceToast = aceToast;
+window.aceSetLoading = aceSetLoading;
+window.aceResetLoading = aceResetLoading;
+
+function aceReload() {
+    aceSetLoading(1);
+    window.location.reload();
+}
+
+function aceBindModalFocusGuard() {
+    document.addEventListener('focusin', (e) => {
+        const scroll = e.target.closest('.ace-modal-scroll');
+        if (!scroll || !e.target.matches('select, input, textarea')) return;
+
+        document.querySelectorAll('.ace-modal-root').forEach((root) => {
+            root.scrollTop = 0;
+        });
+
+        requestAnimationFrame(() => {
+            const target = e.target;
+            const scrollRect = scroll.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+            const padding = 24;
+
+            if (targetRect.bottom > scrollRect.bottom - padding) {
+                scroll.scrollTop += targetRect.bottom - scrollRect.bottom + padding;
+            } else if (targetRect.top < scrollRect.top + padding) {
+                scroll.scrollTop -= scrollRect.top - targetRect.top + padding;
+            }
+        });
+    }, true);
+}
+
+window.aceReload = aceReload;
 
 function loadTimerState(key, fallbackSeconds = 0) {
     try {
@@ -143,7 +223,7 @@ function removeHabitTodayRowById(id) {
         if (list && !list.querySelector('.habit-today-row') && !list.querySelector('.habit-today-empty')) {
             const empty = document.createElement('p');
             empty.className = 'text-sm text-[#A8958B] habit-today-empty';
-            empty.textContent = 'No habits due.';
+            empty.textContent = 'عادت موعد‌داری نیست.';
             list.appendChild(empty);
         }
     }, 380);
@@ -151,16 +231,6 @@ function removeHabitTodayRowById(id) {
 
 function notifyHabitDone(id) {
     window.dispatchEvent(new CustomEvent('ace:habit-done', { detail: { id } }));
-}
-
-function snapshotForm(form) {
-    if (!form) return '';
-    const parts = [];
-    new FormData(form).forEach((value, key) => {
-        if (key === '_token' || key === '_method') return;
-        parts.push(`${key}=${value}`);
-    });
-    return parts.sort().join('&');
 }
 
 Alpine.data('dateInput', (prefix) => ({
@@ -302,32 +372,65 @@ Alpine.data('appShell', () => ({
     taskOpen: false,
     taskEditId: null,
     taskSaving: false,
+    taskDeleting: false,
+    captureSaving: false,
     habitOpen: false,
     habitEditId: null,
     habitSaving: false,
     goalOpen: false,
     goalEditId: null,
     goalSaving: false,
+    goalDeleting: false,
     eventOpen: false,
     eventEditId: null,
     eventSaving: false,
+    eventDeleting: false,
     fabMenu: false,
     body: '',
     toasts: [],
-    modalSnapshots: {},
-    captureSnapshot: '',
+    mobileMoreOpen: false,
+    loading: false,
+    loadingVisible: false,
+
+    get anyModalOpen() {
+        return this.open || this.taskOpen || this.habitOpen || this.goalOpen || this.eventOpen;
+    },
+
+    get fabVisible() {
+        return !this.mobileMoreOpen
+            && !this.open
+            && !this.taskOpen
+            && !this.habitOpen
+            && !this.goalOpen
+            && !this.eventOpen;
+    },
 
     init() {
+        aceBindModalFocusGuard();
+
+        window.addEventListener('pageshow', () => aceResetLoading());
+        window.addEventListener('ace:loading', (e) => { this.loading = e.detail.active; });
+        window.addEventListener('ace:loading-visible', (e) => { this.loadingVisible = e.detail.active; });
         window.addEventListener('ace:toast', (e) => this.pushToast(e.detail.message, e.detail.type));
         window.addEventListener('ace:open-task-edit', (e) => this.openTaskEdit(e.detail));
+        window.addEventListener('ace:open-task-create', (e) => this.openTaskCreate(e.detail?.dueDate ?? null));
         window.addEventListener('ace:open-habit-edit', (e) => this.openHabitEdit(e.detail));
         window.addEventListener('ace:open-habit-create', () => this.openHabitCreate());
         window.addEventListener('ace:open-goal-edit', (e) => this.openGoalEdit(e.detail));
         window.addEventListener('ace:open-goal-create', () => this.openGoalCreate());
         window.addEventListener('ace:open-event-edit', (e) => this.openEventEdit(e.detail));
-        window.addEventListener('ace:open-event-create', () => this.openEventCreate());
+        window.addEventListener('ace:open-event-create', (e) => this.openEventCreate(e.detail?.startDate ?? null));
         window.addEventListener('ace:habit-done', (e) => removeHabitTodayRowById(e.detail.id));
         window.addEventListener('ace:delete-habit', (e) => this.deleteHabit(e.detail.id));
+
+        this.$watch('anyModalOpen', (open) => {
+            document.documentElement.classList.toggle('ace-scroll-locked', open);
+        });
+
+        this.$watch('mobileMoreOpen', (open) => {
+            if (open) document.documentElement.classList.add('ace-scroll-locked');
+            else if (!this.anyModalOpen) document.documentElement.classList.remove('ace-scroll-locked');
+        });
     },
 
     pushToast(message, type = 'success') {
@@ -338,60 +441,37 @@ Alpine.data('appShell', () => ({
         }, 3200);
     },
 
-    captureModalSnapshot(key, form) {
-        this.modalSnapshots[key] = snapshotForm(form);
-    },
-
-    formIsDirty(key, form) {
-        if (!form) return false;
-        return this.modalSnapshots[key] !== snapshotForm(form);
-    },
-
-    confirmCloseModal(key, form) {
-        if (this.formIsDirty(key, form)) {
-            return confirm('Discard unsaved changes and close?');
-        }
-        return true;
-    },
-
     requestCloseCapture() {
-        if (this.body.trim() !== this.captureSnapshot && !confirm('Discard unsaved changes and close?')) return;
         this.open = false;
         this.body = '';
-        this.captureSnapshot = '';
     },
 
     openCapture() {
         this.body = '';
-        this.captureSnapshot = '';
         this.open = true;
     },
 
     requestCloseTask() {
-        if (!this.confirmCloseModal('task', this.$refs.taskForm)) return;
         this.taskOpen = false;
         this.taskEditId = null;
     },
 
     requestCloseHabit() {
-        if (!this.confirmCloseModal('habit', this.$refs.habitForm)) return;
         this.habitOpen = false;
         this.habitEditId = null;
     },
 
     requestCloseGoal() {
-        if (!this.confirmCloseModal('goal', this.$refs.goalForm)) return;
         this.goalOpen = false;
         this.goalEditId = null;
     },
 
     requestCloseEvent() {
-        if (!this.confirmCloseModal('event', this.$refs.eventForm)) return;
         this.eventOpen = false;
         this.eventEditId = null;
     },
 
-    openTaskCreate() {
+    openTaskCreate(dueDate = null) {
         this.taskEditId = null;
         this.taskOpen = true;
         this.$nextTick(() => {
@@ -401,19 +481,15 @@ Alpine.data('appShell', () => ({
             setChipValue('life_area_id', '', form);
             setChipValue('goal_id', '', form);
             window.dispatchEvent(new CustomEvent('ace:date-set', {
-                detail: { name: 'due_date', value: localToday() },
+                detail: { name: 'due_date', value: dueDate || localToday() },
             }));
-            this.$nextTick(() => this.captureModalSnapshot('task', form));
         });
     },
 
     openTaskEdit(task) {
         this.taskEditId = task.id;
         this.taskOpen = true;
-        this.$nextTick(() => {
-            fillTaskForm(this.$refs.taskForm, task);
-            this.$nextTick(() => this.captureModalSnapshot('task', this.$refs.taskForm));
-        });
+        this.$nextTick(() => fillTaskForm(this.$refs.taskForm, task));
     },
 
     openHabitCreate() {
@@ -427,17 +503,13 @@ Alpine.data('appShell', () => ({
             window.dispatchEvent(new CustomEvent('ace:date-set', {
                 detail: { name: 'start_date', value: localToday() },
             }));
-            this.$nextTick(() => this.captureModalSnapshot('habit', form));
         });
     },
 
     openHabitEdit(habit) {
         this.habitEditId = habit.id;
         this.habitOpen = true;
-        this.$nextTick(() => {
-            fillHabitForm(this.$refs.habitForm, habit);
-            this.$nextTick(() => this.captureModalSnapshot('habit', this.$refs.habitForm));
-        });
+        this.$nextTick(() => fillHabitForm(this.$refs.habitForm, habit));
     },
 
     openGoalCreate() {
@@ -447,20 +519,17 @@ Alpine.data('appShell', () => ({
             const form = this.$refs.goalForm;
             form?.reset();
             setChipValue('life_area_id', '', form);
-            this.$nextTick(() => this.captureModalSnapshot('goal', form));
         });
     },
 
     openGoalEdit(goal) {
         this.goalEditId = goal.id;
         this.goalOpen = true;
-        this.$nextTick(() => {
-            fillGoalForm(this.$refs.goalForm, goal);
-            this.$nextTick(() => this.captureModalSnapshot('goal', this.$refs.goalForm));
-        });
+        this.$nextTick(() => fillGoalForm(this.$refs.goalForm, goal));
     },
 
-    openEventCreate() {
+    openEventCreate(startDate = null) {
+        const dateValue = startDate || localToday();
         this.eventEditId = null;
         this.eventOpen = true;
         this.$nextTick(() => {
@@ -470,31 +539,34 @@ Alpine.data('appShell', () => ({
             setChipValue('status', 'scheduled', form);
             window.dispatchEvent(new CustomEvent('ace:event-fill', { detail: { recurrence: 'none' } }));
             window.dispatchEvent(new CustomEvent('ace:date-set', {
-                detail: { name: 'start_date', value: localToday() },
+                detail: { name: 'start_date', value: dateValue },
             }));
             window.dispatchEvent(new CustomEvent('ace:date-set', {
-                detail: { name: 'end_date', value: localToday() },
+                detail: { name: 'end_date', value: dateValue },
             }));
-            this.$nextTick(() => this.captureModalSnapshot('event', form));
         });
     },
 
     openEventEdit(event) {
         this.eventEditId = event.id;
         this.eventOpen = true;
-        this.$nextTick(() => {
-            fillEventForm(this.$refs.eventForm, event);
-            this.$nextTick(() => this.captureModalSnapshot('event', this.$refs.eventForm));
-        });
+        this.$nextTick(() => fillEventForm(this.$refs.eventForm, event));
     },
 
     async submitCapture() {
-        if (!this.body.trim()) return;
-        await acePost('/inbox/quick', { body: { body: this.body } });
-        this.body = '';
-        this.open = false;
-        this.fabMenu = false;
-        aceToast('Captured to inbox');
+        if (!this.body.trim() || this.captureSaving) return;
+        this.captureSaving = true;
+        try {
+            await acePost('/inbox/quick', { body: { body: this.body } });
+            this.body = '';
+            this.open = false;
+            this.fabMenu = false;
+            aceToast('در صندوق ورودی ثبت شد');
+        } catch (err) {
+            aceToast(err.message, 'error');
+        } finally {
+            this.captureSaving = false;
+        }
     },
 
     async submitTask(event) {
@@ -509,10 +581,10 @@ Alpine.data('appShell', () => ({
             const data = await acePost(url, { method, form });
             this.taskOpen = false;
             this.taskEditId = null;
-            aceToast(data.message ?? (method === 'PUT' ? 'Task updated' : 'Task created'));
+            aceToast(data.message ?? (method === 'PUT' ? 'وظیفه به‌روزرسانی شد' : 'وظیفه ایجاد شد'));
             window.dispatchEvent(new CustomEvent('ace:task-saved', { detail: data.task ?? null }));
             if (!document.querySelector('[data-kanban-board]')) {
-                window.location.reload();
+                aceReload();
             }
         } catch (err) {
             aceToast(err.message, 'error');
@@ -534,8 +606,8 @@ Alpine.data('appShell', () => ({
             const data = await acePost(url, { method, form });
             this.habitOpen = false;
             this.habitEditId = null;
-            aceToast(data.message ?? 'Habit saved');
-            window.location.reload();
+            aceToast(data.message ?? 'عادت ذخیره شد');
+            aceReload();
         } catch (err) {
             aceToast(err.message, 'error');
         } finally {
@@ -544,20 +616,43 @@ Alpine.data('appShell', () => ({
         }
     },
 
+    async deleteTask(id = null) {
+        const targetId = id ?? this.taskEditId;
+        if (!targetId || this.taskDeleting) return;
+        if (!confirm('این وظیفه برای همیشه حذف شود؟')) return;
+
+        this.taskDeleting = true;
+        try {
+            await acePost(`/tasks/${targetId}`, { method: 'DELETE' });
+            this.taskOpen = false;
+            this.taskEditId = null;
+            aceToast('وظیفه حذف شد');
+            window.dispatchEvent(new CustomEvent('ace:task-deleted', { detail: { id: targetId } }));
+            if (!document.querySelector('[data-kanban-board]')) {
+                aceReload();
+            }
+        } catch (err) {
+            aceToast(err.message, 'error');
+        } finally {
+            this.taskDeleting = false;
+        }
+    },
+
     async deleteHabit(id = null) {
         const targetId = id ?? this.habitEditId;
         if (!targetId) return;
-        if (!confirm('Delete this habit permanently? All history will be lost.')) return;
+        if (!confirm('این عادت برای همیشه حذف شود؟ تمام تاریخچه از بین می‌رود.')) return;
 
         try {
             await acePost(`/habits/${targetId}`, { method: 'DELETE' });
             this.habitOpen = false;
             this.habitEditId = null;
-            aceToast('Habit deleted');
+            aceToast('عادت حذف شد');
             if (window.location.pathname.match(/\/habits\/\d+/)) {
+                aceSetLoading(1);
                 window.location.href = '/habits';
             } else {
-                window.location.reload();
+                aceReload();
             }
         } catch (err) {
             aceToast(err.message, 'error');
@@ -576,13 +671,32 @@ Alpine.data('appShell', () => ({
             const data = await acePost(url, { method, form });
             this.goalOpen = false;
             this.goalEditId = null;
-            aceToast(data.message ?? 'Goal saved');
-            window.location.reload();
+            aceToast(data.message ?? 'هدف ذخیره شد');
+            aceReload();
         } catch (err) {
             aceToast(err.message, 'error');
         } finally {
             resetFormDates(form);
             this.goalSaving = false;
+        }
+    },
+
+    async deleteGoal(id = null) {
+        const targetId = id ?? this.goalEditId;
+        if (!targetId || this.goalDeleting) return;
+        if (!confirm('این هدف برای همیشه حذف شود؟')) return;
+
+        this.goalDeleting = true;
+        try {
+            await acePost(`/goals/${targetId}`, { method: 'DELETE' });
+            this.goalOpen = false;
+            this.goalEditId = null;
+            aceToast('هدف حذف شد');
+            aceReload();
+        } catch (err) {
+            aceToast(err.message, 'error');
+        } finally {
+            this.goalDeleting = false;
         }
     },
 
@@ -598,13 +712,32 @@ Alpine.data('appShell', () => ({
             const data = await acePost(url, { method, form });
             this.eventOpen = false;
             this.eventEditId = null;
-            aceToast(data.message ?? 'Event saved');
-            window.location.reload();
+            aceToast(data.message ?? 'رویداد ذخیره شد');
+            aceReload();
         } catch (err) {
             aceToast(err.message, 'error');
         } finally {
             resetFormDates(form);
             this.eventSaving = false;
+        }
+    },
+
+    async deleteEvent(id = null) {
+        const targetId = id ?? this.eventEditId;
+        if (!targetId || this.eventDeleting) return;
+        if (!confirm('این رویداد برای همیشه حذف شود؟')) return;
+
+        this.eventDeleting = true;
+        try {
+            await acePost(`/events/${targetId}`, { method: 'DELETE' });
+            this.eventOpen = false;
+            this.eventEditId = null;
+            aceToast('رویداد حذف شد');
+            aceReload();
+        } catch (err) {
+            aceToast(err.message, 'error');
+        } finally {
+            this.eventDeleting = false;
         }
     },
 }));
@@ -622,7 +755,7 @@ Alpine.data('taskRow', (task) => ({
         try {
             await acePost(`/tasks/${this.task.id}/complete`, {});
             this.completed = true;
-            aceToast('Nice — task done!');
+            aceToast('عالی — وظیفه انجام شد!');
             window.dispatchEvent(new CustomEvent('ace:task-completed', { detail: { id: this.task.id } }));
             setTimeout(() => {
                 this.removing = true;
@@ -637,7 +770,7 @@ Alpine.data('taskRow', (task) => ({
     async start() {
         try {
             await acePost(`/tasks/${this.task.id}/start`, {});
-            aceToast('Task started');
+            aceToast('وظیفه شروع شد');
             window.dispatchEvent(new CustomEvent('ace:task-started', { detail: { id: this.task.id } }));
         } catch (err) {
             aceToast(err.message, 'error');
@@ -660,7 +793,7 @@ Alpine.data('habitInteract', (config) => ({
         try {
             const data = await acePost(`/habits/${this.id}/toggle`, {});
             this.completed = data.completed;
-            aceToast(data.completed ? 'Habit done!' : 'Habit unchecked');
+            aceToast(data.completed ? 'عادت انجام شد!' : 'علامت عادت برداشته شد');
             if (data.completed) {
                 notifyHabitDone(this.id);
             }
@@ -678,7 +811,7 @@ Alpine.data('habitInteract', (config) => ({
             this.completed = data.completed;
             this.pct = data.pct;
             if (data.completed) {
-                aceToast('Target reached!');
+                aceToast('به هدف رسیدی!');
                 notifyHabitDone(this.id);
             }
         } catch (err) {
@@ -696,7 +829,7 @@ Alpine.data('habitInteract', (config) => ({
             this.count = data.count;
             this.completed = data.completed;
             this.pct = data.pct;
-            aceToast(data.completed ? 'Target reached!' : 'Count saved');
+            aceToast(data.completed ? 'به هدف رسیدی!' : 'شمارش ذخیره شد');
             if (data.completed) {
                 notifyHabitDone(this.id);
             }
@@ -831,9 +964,9 @@ Alpine.data('habitTimer', (habitId, initialMinutes = 0) => ({
             this.seconds = this.seconds % 60;
             saveTimerState(this.storageKey, this.seconds, this.running);
             if (!silent) {
-                aceToast(data.completed ? 'Habit target reached!' : 'Progress saved');
+                aceToast(data.completed ? 'هدف عادت تکمیل شد!' : 'پیشرفت ذخیره شد');
             } else if (data.completed) {
-                aceToast('Habit target reached!');
+                aceToast('هدف عادت تکمیل شد!');
             }
             if (data.completed) {
                 notifyHabitDone(habitId);
@@ -859,7 +992,7 @@ Alpine.data('journalForm', (type, date) => ({
         try {
             await acePost('/journal', { form: event.target });
             this.saved = true;
-            aceToast('Journal saved');
+            aceToast('ژورنال ذخیره شد');
             setTimeout(() => { this.saved = false; }, 2000);
         } catch (err) {
             aceToast(err.message, 'error');

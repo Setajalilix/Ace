@@ -10,7 +10,7 @@
         labels: @js($optionLabels),
         nullable: {{ $nullable ? 'true' : 'false' }},
         get summary() {
-            if (this.selected === '' && this.nullable) return 'None';
+            if (this.selected === '' && this.nullable) return 'هیچ‌کدام';
             return this.labels[this.selected] ?? '';
         }
     }"
@@ -40,12 +40,12 @@
         @if($nullable)
             <button type="button" @click="selected = ''"
                     :class="selected === '' ? 'bg-[#3D3229] text-white border-[#3D3229]' : 'bg-white text-[#6B5B4F] border-[#E8DDD4] hover:border-[#C47D5A]'"
-                    class="px-3 py-1.5 text-xs font-medium rounded-full border transition-all">None</button>
+                    class="px-3.5 py-2 text-xs font-medium rounded-full border transition-all">هیچ‌کدام</button>
         @endif
         @foreach($options as $option)
             <button type="button" @click="selected = '{{ $option['value'] }}'"
                     :class="selected == '{{ $option['value'] }}' ? '{{ $option['active'] ?? 'bg-[#C47D5A] text-white border-[#C47D5A]' }}' : 'bg-white text-[#6B5B4F] border-[#E8DDD4] hover:border-[#C47D5A]'"
-                    class="px-3 py-1.5 text-xs font-medium rounded-full border transition-all inline-flex items-center gap-1">
+                    class="px-3.5 py-2 text-xs font-medium rounded-full border transition-all inline-flex items-center gap-1.5">
                 @if(!empty($option['dot']))
                     <span class="w-2 h-2 rounded-full" style="background: {{ $option['dot'] }}"></span>
                 @endif

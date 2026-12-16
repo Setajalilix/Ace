@@ -1,5 +1,5 @@
 @extends('errors.layout')
 @section('code', '403')
 @section('emoji', '🔒')
-@section('title', 'Access denied')
-@section('message', 'You don\'t have permission to view this page.')
+@section('title', 'دسترسی مجاز نیست')
+@section('message', 'شما اجازهٔ مشاهدهٔ این صفحه را ندارید.')

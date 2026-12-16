@@ -36,12 +36,12 @@ class EventController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Event created.',
+                'message' => 'رویداد ایجاد شد.',
                 'event' => $this->eventPayload($event->fresh('lifeArea')),
             ]);
         }
 
-        return redirect()->route('events.index')->with('success', 'Event created.');
+        return redirect()->route('events.index')->with('success', 'رویداد ایجاد شد.');
     }
 
     public function update(UpdateEventRequest $request, Event $event)
@@ -61,12 +61,12 @@ class EventController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Event updated.',
+                'message' => 'رویداد به‌روزرسانی شد.',
                 'event' => $this->eventPayload($event->fresh('lifeArea')),
             ]);
         }
 
-        return redirect()->route('events.index')->with('success', 'Event updated.');
+        return redirect()->route('events.index')->with('success', 'رویداد به‌روزرسانی شد.');
     }
 
     public function destroy(Request $request, Event $event)
@@ -75,10 +75,10 @@ class EventController extends Controller
         $event->delete();
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Event deleted.']);
+            return response()->json(['message' => 'رویداد حذف شد.']);
         }
 
-        return back()->with('success', 'Event deleted.');
+        return back()->with('success', 'رویداد حذف شد.');
     }
 
     private function encodeRecurrence(StoreEventRequest|UpdateEventRequest $request): ?string

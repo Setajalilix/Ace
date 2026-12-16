@@ -13,11 +13,11 @@ enum TimeBlockStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Scheduled => 'Scheduled',
-            self::InProgress => 'In Progress',
-            self::Completed => 'Completed',
-            self::Missed => 'Missed',
-            self::Skipped => 'Skipped',
+            self::Scheduled => 'برنامه‌ریزی‌شده',
+            self::InProgress => 'در حال انجام',
+            self::Completed => 'انجام‌شده',
+            self::Missed => 'از دست رفته',
+            self::Skipped => 'رد شده',
         };
     }
 }

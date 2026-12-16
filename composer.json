@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "setayesh/ace",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Ace — a Persian-first personal operating system for planning, focus and reflection, built with Laravel 12.",
+    "keywords": ["laravel", "personal-os", "productivity", "jalali", "kanban", "gtd"],
     "license": "MIT",
     "require": {
         "php": "^8.2",

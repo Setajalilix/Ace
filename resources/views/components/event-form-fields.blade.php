@@ -17,19 +17,19 @@
      x-data="{ recurrence: '{{ $recurrence }}', showCustom: {{ $recurrence === 'custom' ? 'true' : 'false' }} }"
      @ace:event-fill.window="if ($event.detail) { recurrence = $event.detail.recurrence ?? 'none'; showCustom = recurrence === 'custom'; }">
     <div>
-        <label class="block text-xs font-medium text-[#6B5B4F] mb-1">Title</label>
+        <label class="block text-xs font-medium text-[#6B5B4F] mb-1">عنوان</label>
         <input type="text" name="title" value="{{ old('title', $event?->title) }}" class="input" required>
     </div>
 
     <div class="grid sm:grid-cols-2 gap-3">
-        <x-datetime-jalali-input name="start_date" timeName="start_time" dateLabel="Start date" timeLabel="Start time"
+        <x-datetime-jalali-input name="start_date" timeName="start_time" dateLabel="تاریخ شروع" timeLabel="ساعت شروع"
             :dateValue="$startDate" :timeValue="$startTime" />
-        <x-datetime-jalali-input name="end_date" timeName="end_time" dateLabel="End date (optional)" timeLabel="End time"
+        <x-datetime-jalali-input name="end_date" timeName="end_time" dateLabel="تاریخ پایان (اختیاری)" timeLabel="ساعت پایان"
             :dateValue="$endDate" :timeValue="$endTime" />
     </div>
 
     <div class="space-y-2">
-        <label class="block text-xs font-medium text-[#6B5B4F]">Repeat</label>
+        <label class="block text-xs font-medium text-[#6B5B4F]">تکرار</label>
         <input type="hidden" name="recurrence" :value="recurrence">
         <div class="flex flex-wrap gap-2">
             @foreach(\App\Domains\Events\Enums\EventRecurrence::cases() as $r)
@@ -39,12 +39,12 @@
             @endforeach
             <button type="button" @click="recurrence='custom'; showCustom=true"
                     :class="recurrence==='custom' ? 'bg-[#C47D5A] text-white border-[#C47D5A]' : 'bg-white text-[#6B5B4F] border-[#E8DDD4]'"
-                    class="px-3 py-1.5 text-xs font-medium rounded-full border">Custom…</button>
+                    class="px-3 py-1.5 text-xs font-medium rounded-full border">سفارشی…</button>
         </div>
     </div>
 
     @if($lifeAreas->isNotEmpty())
-        <x-chip-select name="life_area_id" label="Life area" nullable collapsibleOnMobile
+        <x-chip-select name="life_area_id" label="حوزه زندگی" nullable :collapsibleOnMobile="!$compact"
             :value="old('life_area_id', $event?->life_area_id)"
             :options="$lifeAreas->map(fn ($a) => [
                 'value' => $a->id,
@@ -55,10 +55,10 @@
 
     <div x-show="showCustom" x-cloak class="p-4 bg-[#FAF7F2] rounded-xl space-y-3 border border-[#EDE5DA]">
         <div class="flex flex-wrap items-center gap-2 text-sm">
-            <span class="text-[#A8958B]">Every</span>
+            <span class="text-[#A8958B]">هر</span>
             <input type="number" name="recurrence_interval" value="1" min="1" max="99" class="input w-16">
             <div class="flex gap-1">
-                @foreach(['day' => 'day(s)', 'week' => 'week(s)', 'month' => 'month(s)'] as $val => $lbl)
+                @foreach(['day' => 'روز', 'week' => 'هفته', 'month' => 'ماه'] as $val => $lbl)
                     <label class="px-2 py-1 text-xs rounded-full border border-[#E8DDD4] has-[:checked]:bg-[#F3EDE4]">
                         <input type="radio" name="recurrence_unit" value="{{ $val }}" class="sr-only" {{ $val === 'week' ? 'checked' : '' }}> {{ $lbl }}
                     </label>
@@ -66,17 +66,17 @@
             </div>
         </div>
         <div class="flex flex-wrap gap-2">
-            @foreach([6 => 'Sat', 0 => 'Sun', 1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri'] as $i => $label)
+            @foreach([6 => 'ش', 0 => 'ی', 1 => 'د', 2 => 'س', 3 => 'چ', 4 => 'پ', 5 => 'ج'] as $i => $label)
                 <label class="px-2 py-1 text-xs rounded-full border border-[#E8DDD4] has-[:checked]:bg-[#C47D5A] has-[:checked]:text-white has-[:checked]:border-[#C47D5A]">
                     <input type="checkbox" name="recurrence_days[]" value="{{ $i }}" class="sr-only"> {{ $label }}
                 </label>
             @endforeach
         </div>
-        <x-date-input name="recurrence_end_date" label="Ends on (optional)" />
+        <x-date-input name="recurrence_end_date" label="پایان در (اختیاری)" />
     </div>
 
     <div>
-        <label class="block text-xs font-medium text-[#6B5B4F] mb-1">Location <span class="text-[#A8958B] font-normal">optional</span></label>
+        <label class="block text-xs font-medium text-[#6B5B4F] mb-1">مکان <span class="text-[#A8958B] font-normal">اختیاری</span></label>
         <input type="text" name="location" value="{{ old('location', $event?->location) }}" class="input">
     </div>
 </div>

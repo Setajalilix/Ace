@@ -13,11 +13,11 @@ enum EventStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Scheduled => 'Scheduled',
-            self::Completed => 'Completed',
-            self::Missed => 'Missed',
-            self::Cancelled => 'Cancelled',
-            self::Delayed => 'Delayed',
+            self::Scheduled => 'برنامه‌ریزی‌شده',
+            self::Completed => 'انجام‌شده',
+            self::Missed => 'از دست رفته',
+            self::Cancelled => 'لغو شده',
+            self::Delayed => 'به‌تعویق‌افتاده',
         };
     }
 

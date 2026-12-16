@@ -1,9 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Goals — '.config('app.name'))
+@section('title', 'اهداف — '.config('app.name'))
 @section('content')
 <div class="flex items-center justify-between mb-8">
-    <h1 class="page-title">Goals</h1>
-    <button type="button" @click="window.dispatchEvent(new CustomEvent('ace:open-goal-create'))" class="btn-primary"><x-icon name="plus" class="w-4 h-4" /> New Goal</button>
+    <h1 class="page-title">اهداف</h1>
+    <button type="button" @click="window.dispatchEvent(new CustomEvent('ace:open-goal-create'))" class="btn-primary"><x-icon name="plus" class="w-4 h-4" /> هدف جدید</button>
 </div>
 <div class="grid gap-4">
     @forelse($goals as $goal)
@@ -20,7 +20,7 @@
             ];
         @endphp
         <button type="button" @click="window.dispatchEvent(new CustomEvent('ace:open-goal-edit', { detail: @js($goalData) }))"
-                class="card block hover:border-[#C47D5A]/30 text-left w-full transition-all">
+                class="card block hover:border-[#C47D5A]/30 text-start w-full transition-all">
             <div class="flex items-start justify-between mb-3">
                 <div>
                     <h3 class="font-semibold text-[#3D3229]">{{ $goal->title }}</h3>
@@ -36,7 +36,7 @@
             </div>
         </button>
     @empty
-        <div class="card text-center py-12 text-[#A8958B]">Set your first SMART goal.</div>
+        <div class="card text-center py-12 text-[#A8958B]">اولین هدف هوشمند خود را تعیین کنید.</div>
     @endforelse
 </div>
 @endsection

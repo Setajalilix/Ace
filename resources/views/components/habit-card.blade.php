@@ -14,6 +14,12 @@
         'daily_increment' => $habit->daily_increment ?? 0,
         'life_area_id' => $habit->life_area_id,
     ];
+    $typeLabels = [
+        'checkbox' => 'چک‌باکس',
+        'timer' => 'تایمر',
+        'counter' => 'شمارنده',
+    ];
+    $typeLabel = $typeLabels[$habit->type] ?? $habit->type;
 @endphp
 
 <div class="card hover:shadow-md transition-shadow">
@@ -31,19 +37,19 @@
                     <x-life-area-badge :area="$habit->lifeArea" />
                 @endif
             </div>
-            <p class="text-xs text-[#A8958B] mt-0.5">{{ ucfirst($habit->type) }} · every {{ $habit->repeat_every }} day(s)</p>
+            <p class="text-xs text-[#A8958B] mt-0.5">{{ $typeLabel }} · هر {{ $habit->repeat_every }} روز</p>
         </a>
 
         @if($log?->completed)
-            <span class="text-xs font-medium text-[#7BAE7F] bg-[#E8F5E9] px-2 py-0.5 rounded-full shrink-0">Done</span>
+            <span class="text-xs font-medium text-[#7BAE7F] bg-[#E8F5E9] px-2 py-0.5 rounded-full shrink-0">انجام شد</span>
         @endif
 
         <button type="button" @click.stop="window.dispatchEvent(new CustomEvent('ace:open-habit-edit', { detail: @js($habitData) }))"
-                class="btn-ghost p-1.5 shrink-0 text-[#A8958B] hover:text-[#C47D5A]" aria-label="Edit habit">
+                class="btn-ghost p-1.5 shrink-0 text-[#A8958B] hover:text-[#C47D5A]" aria-label="ویرایش عادت">
             <x-icon name="pencil" class="w-4 h-4" />
         </button>
         <button type="button" @click.stop="window.dispatchEvent(new CustomEvent('ace:delete-habit', { detail: { id: {{ $habit->id }} } }))"
-                class="btn-ghost p-1.5 shrink-0 text-[#A8958B] hover:text-[#E05D44]" aria-label="Delete habit">
+                class="btn-ghost p-1.5 shrink-0 text-[#A8958B] hover:text-[#E05D44]" aria-label="حذف عادت">
             <x-icon name="x" class="w-4 h-4" />
         </button>
     </div>

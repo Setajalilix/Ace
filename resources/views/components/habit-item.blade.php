@@ -35,7 +35,7 @@
                   :class="completed ? 'line-through text-[#A8958B]' : 'text-[#3D3229]'">{{ $habit->title }}</span>
             @endunless
             <button type="button" @click="toggleCheckbox()" :disabled="completing"
-                    class="w-6 h-6 rounded-full border-2 flex-shrink-0 transition-all duration-200 {{ $hideTitle ? '' : 'ml-auto' }}"
+                    class="w-6 h-6 rounded-full border-2 flex-shrink-0 transition-all duration-200 {{ $hideTitle ? '' : 'ms-auto' }}"
                     :class="completed ? 'bg-[#7BAE7F] border-[#7BAE7F] check-pop' : (completing ? 'border-[#7BAE7F] scale-110' : 'border-[#D4C4B5] hover:border-[#7BAE7F]')"></button>
         </div>
         @endif
@@ -53,7 +53,7 @@
                     class="w-8 h-8 rounded-lg bg-[#F3EDE4] hover:bg-[#EDE5DA] active:scale-90 text-[#3D3229] font-bold text-lg leading-none transition-transform">+</button>
             <form @submit="setCounter($event)" class="flex items-center gap-1">
                 <input type="number" name="count" :value="count" min="0" class="input text-sm py-1.5 w-14 text-center">
-                <button type="submit" class="btn-secondary text-xs px-2 py-1.5" :disabled="saving">Set</button>
+                <button type="submit" class="btn-secondary text-xs px-2 py-1.5" :disabled="saving">ثبت</button>
             </form>
         </div>
         @else
@@ -63,7 +63,7 @@
                 <span class="w-2 h-2 rounded-full flex-shrink-0" style="background: {{ $color }}"></span>
                 <span class="text-sm font-medium text-[#3D3229] flex-1 truncate">{{ $habit->title }}</span>
                 @endunless
-                <span class="text-xs font-semibold tabular-nums transition-colors duration-300 ml-auto"
+                <span class="text-xs font-semibold tabular-nums transition-colors duration-300 ms-auto"
                       :class="completed ? 'text-[#7BAE7F]' : 'text-[#A8958B]'"
                       x-text="`${count}/${target}`">{{ $current }}/{{ $target }}</span>
             </div>
@@ -75,7 +75,7 @@
                         class="w-8 h-8 rounded-lg bg-[#F3EDE4] hover:bg-[#EDE5DA] active:scale-90 text-[#3D3229] font-bold text-lg leading-none transition-transform">+</button>
                 <form @submit="setCounter($event)" class="flex items-center gap-1">
                     <input type="number" name="count" :value="count" min="0" class="input text-sm py-1.5 w-16 text-center">
-                    <button type="submit" class="btn-secondary text-xs px-2 py-1.5" :disabled="saving">Set</button>
+                    <button type="submit" class="btn-secondary text-xs px-2 py-1.5" :disabled="saving">ثبت</button>
                 </form>
             </div>
         </div>
@@ -99,11 +99,11 @@
                     </svg>
                     <span class="text-xs sm:text-sm font-semibold font-mono text-[#3D3229] relative z-10" x-text="displayTime">{{ sprintf('%02d:%02d', intdiv($spent, 60), $spent % 60) }}</span>
                 </div>
-                <div class="text-left shrink-0">
-                    <p class="text-xs text-[#A8958B]">Target <span x-text="targetMinutes">{{ $targetMin }}</span> min</p>
-                    <p class="text-xs text-[#A8958B]">Logged <span x-text="loggedDisplay">{{ $spent }} min</span></p>
+                <div class="text-start shrink-0">
+                    <p class="text-xs text-[#A8958B]">هدف <span x-text="targetMinutes">{{ $targetMin }}</span> دقیقه</p>
+                    <p class="text-xs text-[#A8958B]">ثبت‌شده <span x-text="loggedDisplay">{{ $spent }} دقیقه</span></p>
                     <div class="flex gap-1 mt-2">
-                        <button type="button" @click="toggle()" class="btn-primary text-xs px-3 py-1.5" x-text="running ? 'Pause' : 'Start'"></button>
+                        <button type="button" @click="toggle()" class="btn-primary text-xs px-3 py-1.5" x-text="running ? 'توقف' : 'شروع'"></button>
                     </div>
                 </div>
             </div>

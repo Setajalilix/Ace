@@ -10,8 +10,8 @@ enum GoalType: string
     public function label(): string
     {
         return match ($this) {
-            self::Annual => 'Annual Goal',
-            self::Quarterly => 'Quarterly Goal',
+            self::Annual => 'هدف سالانه',
+            self::Quarterly => 'هدف فصلی',
         };
     }
 }

@@ -1,4 +1,4 @@
-@props(['name' => 'due_date', 'label' => 'Date', 'value' => null, 'jalaliValue' => null, 'compact' => false])
+@props(['name' => 'due_date', 'label' => 'تاریخ', 'value' => null, 'jalaliValue' => null, 'compact' => false])
 
 @php
     $jalali = app(\App\Shared\Calendar\JalaliDateService::class);
@@ -19,8 +19,8 @@
     @endif
 
     <div class="flex gap-1 p-1 bg-[#F3EDE4] rounded-xl w-fit">
-        <button type="button" @click="tab='jalali'" :class="tab==='jalali' ? 'bg-white shadow-sm text-[#3D3229]' : 'text-[#A8958B]'" class="px-3 py-1 text-xs font-medium rounded-lg transition-all">Jalali</button>
-        <button type="button" @click="tab='gregorian'" :class="tab==='gregorian' ? 'bg-white shadow-sm text-[#3D3229]' : 'text-[#A8958B]'" class="px-3 py-1 text-xs font-medium rounded-lg transition-all">Gregorian</button>
+        <button type="button" @click="tab='jalali'" :class="tab==='jalali' ? 'bg-white shadow-sm text-[#3D3229]' : 'text-[#A8958B]'" class="px-3 py-1 text-xs font-medium rounded-lg transition-all">شمسی</button>
+        <button type="button" @click="tab='gregorian'" :class="tab==='gregorian' ? 'bg-white shadow-sm text-[#3D3229]' : 'text-[#A8958B]'" class="px-3 py-1 text-xs font-medium rounded-lg transition-all">میلادی</button>
     </div>
 
     <div x-show="tab==='gregorian'" x-cloak>
@@ -28,20 +28,20 @@
     </div>
 
     <div x-show="tab==='jalali'" x-cloak class="flex flex-col gap-2 sm:grid sm:grid-cols-3 sm:gap-2.5">
-        <select name="{{ $name }}_jalali_day" class="input {{ $compact ? 'text-sm py-2.5 min-h-[42px]' : '' }} w-full min-w-0" x-ref="jDay">
-            <option value="">Day</option>
+        <select name="{{ $name }}_jalali_day" class="input ace-touch-field {{ $compact ? 'text-sm py-2.5 min-h-[42px]' : '' }} w-full min-w-0" x-ref="jDay">
+            <option value="">روز</option>
             @for($d = 1; $d <= 31; $d++)
                 <option value="{{ $d }}" @selected($jDay == $d)>{{ $d }}</option>
             @endfor
         </select>
-        <select name="{{ $name }}_jalali_month" class="input {{ $compact ? 'text-sm py-2.5 min-h-[42px]' : '' }} w-full min-w-0" x-ref="jMonth">
-            <option value="">Month</option>
+        <select name="{{ $name }}_jalali_month" class="input ace-touch-field {{ $compact ? 'text-sm py-2.5 min-h-[42px]' : '' }} w-full min-w-0" x-ref="jMonth">
+            <option value="">ماه</option>
             @foreach($months as $num => $monthName)
                 <option value="{{ $num }}" @selected($jMonth == $num)>{{ $monthName }}</option>
             @endforeach
         </select>
-        <select name="{{ $name }}_jalali_year" class="input {{ $compact ? 'text-sm py-2.5 min-h-[42px]' : '' }} w-full min-w-0" x-ref="jYear">
-            <option value="">Year</option>
+        <select name="{{ $name }}_jalali_year" class="input ace-touch-field {{ $compact ? 'text-sm py-2.5 min-h-[42px]' : '' }} w-full min-w-0" x-ref="jYear">
+            <option value="">سال</option>
             @foreach($years as $year)
                 <option value="{{ $year }}" @selected($jYear == $year)>{{ $year }}</option>
             @endforeach

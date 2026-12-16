@@ -52,12 +52,12 @@ class HabitController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Habit created.',
+                'message' => 'عادت ایجاد شد.',
                 'habit' => $this->habitPayload($habit),
             ]);
         }
 
-        return redirect()->route('habits.index')->with('success', 'Habit created.');
+        return redirect()->route('habits.index')->with('success', 'عادت ایجاد شد.');
     }
 
     public function show(Request $request, Habit $habit)
@@ -104,12 +104,12 @@ class HabitController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Habit updated.',
+                'message' => 'عادت به‌روزرسانی شد.',
                 'habit' => $this->habitPayload($habit->fresh()),
             ]);
         }
 
-        return redirect()->route('habits.index')->with('success', 'Habit updated.');
+        return redirect()->route('habits.index')->with('success', 'عادت به‌روزرسانی شد.');
     }
 
     public function destroy(Request $request, Habit $habit)
@@ -118,10 +118,10 @@ class HabitController extends Controller
         $habit->delete();
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Habit deleted.']);
+            return response()->json(['message' => 'عادت حذف شد.']);
         }
 
-        return redirect()->route('habits.index')->with('success', 'Habit deleted.');
+        return redirect()->route('habits.index')->with('success', 'عادت حذف شد.');
     }
 
     private function habitPayload(Habit $habit): array

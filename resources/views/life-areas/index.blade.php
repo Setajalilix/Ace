@@ -1,12 +1,12 @@
 @extends('layouts.app')
-@section('title', 'Life Areas — LifeOS')
+@section('title', 'حوزه‌های زندگی — '.config('app.name'))
 @section('content')
 <div class="flex items-center justify-between mb-8">
     <div>
-        <h1 class="page-title">Life Areas</h1>
-        <p class="text-sm text-[#A8958B] mt-1">Organize your life the way that fits you</p>
+        <h1 class="page-title">حوزه‌های زندگی</h1>
+        <p class="text-sm text-[#A8958B] mt-1">زندگی‌تان را به شکلی که برایتان مناسب است سازماندهی کنید</p>
     </div>
-    <a href="{{ route('life-areas.create') }}" class="btn-primary"><x-icon name="plus" class="w-4 h-4" /> Add Area</a>
+    <a href="{{ route('life-areas.create') }}" class="btn-primary"><x-icon name="plus" class="w-4 h-4" /> افزودن حوزه</a>
 </div>
 <div class="grid sm:grid-cols-2 gap-4">
     @forelse($lifeAreas as $area)
@@ -18,16 +18,16 @@
                     </div>
                     <div>
                         <h3 class="font-semibold text-[#3D3229]">{{ $area->name }}</h3>
-                        <p class="text-xs text-[#A8958B]">{{ $area->tasks_count ?? $area->tasks()->count() }} tasks · {{ $area->habits()->count() }} habits</p>
+                        <p class="text-xs text-[#A8958B]">{{ $area->tasks_count ?? $area->tasks()->count() }} وظیفه · {{ $area->habits()->count() }} عادت</p>
                     </div>
                 </div>
                 <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <a href="{{ route('life-areas.edit', $area) }}" class="btn-ghost text-xs px-2 py-1">Edit</a>
+                    <a href="{{ route('life-areas.edit', $area) }}" class="btn-ghost text-xs px-2 py-1">ویرایش</a>
                 </div>
             </div>
         </div>
     @empty
-        <div class="card col-span-full text-center py-12 text-[#A8958B]">No life areas yet.</div>
+        <div class="card col-span-full text-center py-12 text-[#A8958B]">هنوز حوزه زندگی ندارید.</div>
     @endforelse
 </div>
 @endsection

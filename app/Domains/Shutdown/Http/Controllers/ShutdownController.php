@@ -21,6 +21,6 @@ class ShutdownController extends Controller
             $log->update(['completed_at' => now()]);
         }
 
-        return back()->with('success', 'Shutdown checklist updated.');
+        return back()->with('success', 'چک‌لیست پایان روز به‌روزرسانی شد.');
     }
 }

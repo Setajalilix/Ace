@@ -8,7 +8,6 @@ use App\Domains\Events\Models\Event;
 use App\Domains\Events\Services\EventRecurrenceService;
 use App\Domains\Tasks\Enums\TaskStatus;
 use App\Shared\Calendar\JalaliDateService;
-use App\Domains\DailySuccess\Services\DailySuccessService;
 use App\Domains\Inbox\Services\InboxService;
 use App\Domains\Planner\Services\TimelineService;
 use Carbon\Carbon;
@@ -17,7 +16,6 @@ class DailyPlannerViewModel
 {
     public function __construct(
         private TimelineService $timeline,
-        private DailySuccessService $dailySuccess,
         private InboxService $inbox,
         private JalaliDateService $jalali,
         private EventRecurrenceService $eventRecurrence,
@@ -41,8 +39,8 @@ class DailyPlannerViewModel
 
         return [
             'date' => $date,
-            'dateLabel' => $date->format('l, M j, Y'),
-            'jalaliLabel' => $this->jalali->format($date),
+            'dateLabel' => $date->copy()->locale('fa')->translatedFormat('l، j F Y'),
+            'jalaliLabel' => $this->jalali->format($date, 'l j F Y'),
             'timeline' => $this->timeline->forDate($user, $date),
             'p1Tasks' => $tasks->get('p1', collect()),
             'p2Tasks' => $tasks->get('p2', collect()),
@@ -56,7 +54,6 @@ class DailyPlannerViewModel
             'morningJournal' => $user->journalEntries()->whereDate('date', $date)->where('type', 'morning')->first(),
             'eveningJournal' => $user->journalEntries()->whereDate('date', $date)->where('type', 'evening')->first(),
             'inboxCount' => $this->inbox->unprocessedCount($user),
-            'dailyScore' => $this->dailySuccess->record($user, $date),
             'shutdownLog' => $user->shutdownLogs()->whereDate('date', $date)->first(),
         ];
     }

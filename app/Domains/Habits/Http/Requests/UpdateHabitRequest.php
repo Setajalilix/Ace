@@ -28,7 +28,7 @@ class UpdateHabitRequest extends LifeOSRequest
 
     public function withValidator(Validator $validator): void
     {
-        $this->requireResolvedDate($validator, 'start_date', 'start date');
+        $this->requireResolvedDate($validator, 'start_date', 'تاریخ شروع');
     }
 
     public function startDate(): \Carbon\Carbon

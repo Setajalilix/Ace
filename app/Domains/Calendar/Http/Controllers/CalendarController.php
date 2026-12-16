@@ -3,7 +3,6 @@
 namespace App\Domains\Calendar\Http\Controllers;
 
 use App\Shared\Http\Controllers\Controller;
-use App\Domains\DailySuccess\Models\DailyScore;
 use App\Domains\Events\Models\Event;
 use App\Domains\Journal\Models\JournalEntry;
 use App\Domains\Tasks\Models\Task;
@@ -34,12 +33,6 @@ class CalendarController extends Controller
             default => $this->monthView($user, $date, $recurrence),
         };
 
-        $scores = DailyScore::where('user_id', $user->id)
-            ->whereYear('date', $date->year)
-            ->whereMonth('date', $date->month)
-            ->get()
-            ->keyBy(fn ($s) => $s->date->day);
-
         $prevDate = match ($view) {
             'week' => $date->copy()->subWeek(),
             'day' => $date->copy()->subDay(),
@@ -57,7 +50,6 @@ class CalendarController extends Controller
             'prevDate' => $prevDate,
             'nextDate' => $nextDate,
             'jalaliLabel' => $jalali->dualFormat($date),
-            'scores' => $scores,
         ]));
     }
 
@@ -80,7 +72,7 @@ class CalendarController extends Controller
         $allEvents = Event::where('user_id', $user->id)->get();
 
         return [
-            'tasks' => Task::forUser($user->id)->dueOn($date)->incompleteFirst()->get(),
+            'tasks' => $this->activeTasks($user)->dueOn($date)->orderBy('priority')->get(),
             'events' => $recurrence->forDate($allEvents, $date),
             'timeBlocks' => TimeBlock::where('user_id', $user->id)->forDate($date)->get(),
             'journals' => JournalEntry::where('user_id', $user->id)->whereDate('date', $date)->get(),
@@ -95,9 +87,11 @@ class CalendarController extends Controller
 
         return [
             'days' => collect(range(0, 6))->map(fn ($i) => $start->copy()->addDays($i)),
-            'tasks' => Task::forUser($user->id)
+            'tasks' => $this->activeTasks($user)
                 ->whereDate('due_date', '>=', $start->toDateString())
                 ->whereDate('due_date', '<=', $end->toDateString())
+                ->orderBy('priority')
+                ->orderBy('due_date')
                 ->get(),
             'events' => $allEvents,
             'recurrence' => $recurrence,
@@ -110,9 +104,11 @@ class CalendarController extends Controller
         $start = $date->copy()->startOfMonth()->startOfWeek();
         $end = $date->copy()->endOfMonth()->endOfWeek();
         $allEvents = Event::where('user_id', $user->id)->get();
-        $allTasks = Task::forUser($user->id)
+        $allTasks = $this->activeTasks($user)
             ->whereDate('due_date', '>=', $start->toDateString())
             ->whereDate('due_date', '<=', $end->toDateString())
+            ->orderBy('priority')
+            ->orderBy('due_date')
             ->get();
 
         return [
@@ -139,5 +135,13 @@ class CalendarController extends Controller
         }
 
         return $weeks;
+    }
+
+    private function activeTasks($user)
+    {
+        return Task::forUser($user->id)
+            ->rootTasks()
+            ->notCompleted()
+            ->with('lifeArea');
     }
 }

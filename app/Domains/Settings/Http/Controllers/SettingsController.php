@@ -25,7 +25,7 @@ class SettingsController extends Controller
     {
         $request->user()->update($request->validated());
 
-        return redirect()->route('settings.index')->with('success', 'Profile updated.');
+        return redirect()->route('settings.index')->with('success', 'پروفایل به‌روزرسانی شد.');
     }
 
     public function updatePassword(UpdatePasswordRequest $request)
@@ -34,6 +34,6 @@ class SettingsController extends Controller
             'password' => Hash::make($request->validated('password')),
         ]);
 
-        return redirect()->route('settings.index')->with('success', 'Password updated.');
+        return redirect()->route('settings.index')->with('success', 'رمز عبور به‌روزرسانی شد.');
     }
 }

@@ -51,9 +51,9 @@ class JournalController extends Controller
         );
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Journal saved.']);
+            return response()->json(['message' => 'ژورنال ذخیره شد.']);
         }
 
-        return back()->with('success', 'Journal saved.');
+        return back()->with('success', 'ژورنال ذخیره شد.');
     }
 }

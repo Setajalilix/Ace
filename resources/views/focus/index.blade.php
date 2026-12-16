@@ -1,15 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Focus — {{ config('app.name') }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+    <title>تمرکز — {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="focus-page min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden" x-data="{ completing: false }">
+<body class="focus-page min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 overflow-hidden font-sans" x-data="{ completing: false }">
     {{-- Ambient layers --}}
     <div class="focus-bg" aria-hidden="true">
         <div class="focus-aurora"></div>
@@ -29,9 +27,9 @@
         <div class="text-center space-y-2 focus-enter focus-enter--1">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/50 backdrop-blur border border-white/60 text-xs font-medium text-[#C47D5A] uppercase tracking-widest">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#C47D5A] focus-dot-pulse"></span>
-                Focus mode
+                حالت تمرکز
             </div>
-            <p class="text-sm text-[#6B5B4F]/80">Deep work · No distractions</p>
+            <p class="text-sm text-[#6B5B4F]/80">تمرکز عمیق · بدون حواس‌پرتی</p>
         </div>
 
         {{-- Context cards --}}
@@ -49,13 +47,13 @@
 
             @if($currentTask)
                 <div class="focus-glass">
-                    <p class="text-xs text-[#A8958B] uppercase tracking-wide mb-1">Current task</p>
+                    <p class="text-xs text-[#A8958B] uppercase tracking-wide mb-1">وظیفه فعلی</p>
                     <p class="text-base font-medium text-[#3D3229]">{{ $currentTask->title }}</p>
                 </div>
             @endif
         </div>
         @elseif(!$currentBlock)
-            <p class="text-center text-[#A8958B] text-sm focus-enter focus-enter--2">Schedule a time block from a task to begin.</p>
+            <p class="text-center text-[#A8958B] text-sm focus-enter focus-enter--2">برای شروع، از یک وظیفه بلوک زمانی برنامه‌ریزی کنید.</p>
         @endif
 
         {{-- Timer --}}
@@ -75,33 +73,33 @@
                     </svg>
                     <div class="absolute inset-4 rounded-full border border-white/30 focus-pulse" :class="running && 'focus-pulse--fast'"></div>
                     <div class="absolute inset-8 rounded-full border border-[#C47D5A]/10 focus-pulse focus-pulse-delay" :class="running && 'focus-pulse--fast'"></div>
-                    <p class="text-5xl sm:text-6xl font-light tabular-nums text-[#3D3229] relative z-10 tracking-tight focus-timer-digits" x-text="formatted">00:00</p>
+                    <p class="text-5xl sm:text-6xl font-light tabular-nums text-[#3D3229] relative z-10 tracking-tight focus-timer-digits" x-text="formatted">۰۰:۰۰</p>
                 </div>
 
-                <p class="mt-4 text-xs text-[#A8958B]" x-show="running" x-cloak x-transition>Breathe. Stay present.</p>
-                <p class="mt-4 text-xs text-[#A8958B]" x-show="!running" x-cloak x-transition>Press start when you're ready</p>
+                <p class="mt-4 text-xs text-[#A8958B]" x-show="running" x-cloak x-transition>نفس بکشید. در لحظه بمانید.</p>
+                <p class="mt-4 text-xs text-[#A8958B]" x-show="!running" x-cloak x-transition>وقتی آماده‌اید، شروع را بزنید</p>
             </div>
 
             <div class="flex justify-center gap-3 mt-8">
-                <button @click="toggle()" class="focus-btn focus-btn--primary" x-text="running ? 'Pause' : 'Start'">Start</button>
-                <button @click="reset()" class="focus-btn focus-btn--ghost">Reset</button>
+                <button @click="toggle()" class="focus-btn focus-btn--primary" x-text="running ? 'توقف' : 'شروع'">شروع</button>
+                <button @click="reset()" class="focus-btn focus-btn--ghost">بازنشانی</button>
             </div>
-            <p class="text-center text-[10px] text-[#A8958B]/70 mt-3">Timer persists across refreshes</p>
+            <p class="text-center text-[10px] text-[#A8958B]/70 mt-3">تایمر پس از تازه‌سازی صفحه حفظ می‌شود</p>
         </div>
 
         {{-- Actions --}}
         <div class="flex flex-wrap justify-center gap-3 pt-2 focus-enter focus-enter--4">
             @if($currentTask && !$currentTask->isCompleted())
                 <button type="button" :disabled="completing"
-                        @click="async () => { completing = true; try { await acePost('{{ route('tasks.complete', $currentTask) }}', {}); aceToast('Task completed!'); setTimeout(() => window.location.href='{{ route('planner.today') }}', 800); } catch(e) { aceToast(e.message,'error'); completing=false; } }"
-                        class="focus-btn focus-btn--primary">Complete task</button>
+                        @click="async () => { completing = true; try { await acePost('{{ route('tasks.complete', $currentTask) }}', {}); aceToast('وظیفه تکمیل شد!'); setTimeout(() => window.location.href='{{ route('planner.today') }}', 800); } catch(e) { aceToast(e.message,'error'); completing=false; } }"
+                        class="focus-btn focus-btn--primary">تکمیل وظیفه</button>
             @endif
             @if($currentBlock && $currentBlock->status->value !== 'completed')
                 <button type="button"
-                        @click="async () => { try { await acePost('{{ route('time-blocks.complete', $currentBlock) }}', {}); aceToast('Block completed!'); } catch(e) { aceToast(e.message,'error'); } }"
-                        class="focus-btn focus-btn--ghost">Complete block</button>
+                        @click="async () => { try { await acePost('{{ route('time-blocks.complete', $currentBlock) }}', {}); aceToast('بلوک تکمیل شد!'); } catch(e) { aceToast(e.message,'error'); } }"
+                        class="focus-btn focus-btn--ghost">تکمیل بلوک</button>
             @endif
-            <a href="{{ route('planner.today') }}" class="focus-btn focus-btn--ghost">Exit focus</a>
+            <a href="{{ route('planner.today') }}" class="focus-btn focus-btn--ghost">خروج از تمرکز</a>
         </div>
     </div>
 

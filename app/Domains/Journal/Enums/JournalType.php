@@ -11,9 +11,9 @@ enum JournalType: string
     public function label(): string
     {
         return match ($this) {
-            self::Morning => 'Morning Journal',
-            self::Evening => 'Evening Journal',
-            self::Custom => 'Custom Entry',
+            self::Morning => 'ژورنال صبح',
+            self::Evening => 'ژورنال شب',
+            self::Custom => 'یادداشت سفارشی',
         };
     }
 }

@@ -11,9 +11,9 @@ enum NoteType: string
     public function label(): string
     {
         return match ($this) {
-            self::Quick => 'Quick Note',
-            self::Permanent => 'Permanent Note',
-            self::Project => 'Project Note',
+            self::Quick => 'یادداشت سریع',
+            self::Permanent => 'یادداشت دائمی',
+            self::Project => 'یادداشت پروژه',
         };
     }
 }

@@ -14,10 +14,15 @@ class JalaliDateService
 
     public function dualFormat(Carbon $date): string
     {
-        $gregorian = $date->format('l, M j, Y');
         $jalali = $this->format($date, 'l j F Y');
+        $gregorian = $date->copy()->locale('fa')->translatedFormat('l، j F Y');
 
-        return "{$gregorian} · {$jalali}";
+        return "{$jalali} · {$gregorian}";
+    }
+
+    public function gregorianFa(Carbon $date, string $format = 'l، j F Y'): string
+    {
+        return $date->copy()->locale('fa')->translatedFormat($format);
     }
 
     public function monthName(Carbon $date): string
@@ -28,18 +33,18 @@ class JalaliDateService
     public function months(): array
     {
         return [
-            1 => 'Farvardin',
-            2 => 'Ordibehesht',
-            3 => 'Khordad',
-            4 => 'Tir',
-            5 => 'Mordad',
-            6 => 'Shahrivar',
-            7 => 'Mehr',
-            8 => 'Aban',
-            9 => 'Azar',
-            10 => 'Dey',
-            11 => 'Bahman',
-            12 => 'Esfand',
+            1 => 'فروردین',
+            2 => 'اردیبهشت',
+            3 => 'خرداد',
+            4 => 'تیر',
+            5 => 'مرداد',
+            6 => 'شهریور',
+            7 => 'مهر',
+            8 => 'آبان',
+            9 => 'آذر',
+            10 => 'دی',
+            11 => 'بهمن',
+            12 => 'اسفند',
         ];
     }
 

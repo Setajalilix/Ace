@@ -33,7 +33,7 @@ class LifeAreaController extends Controller
             'sort_order' => $maxSort + 1,
         ]);
 
-        return redirect()->to(route('settings.index').'#life-areas')->with('success', 'Life area created.');
+        return redirect()->to(route('settings.index').'#life-areas')->with('success', 'حوزه زندگی ایجاد شد.');
     }
 
     public function show(Request $request, LifeArea $lifeArea)
@@ -61,7 +61,7 @@ class LifeAreaController extends Controller
             'slug' => $this->uniqueSlug($lifeArea->user_id, $request->validated('name'), $lifeArea->id),
         ]);
 
-        return redirect()->to(route('settings.index').'#life-areas')->with('success', 'Life area updated.');
+        return redirect()->to(route('settings.index').'#life-areas')->with('success', 'حوزه زندگی به‌روزرسانی شد.');
     }
 
     public function destroy(Request $request, LifeArea $lifeArea)
@@ -69,12 +69,12 @@ class LifeAreaController extends Controller
         abort_unless($lifeArea->user_id === $request->user()->id, 403);
 
         if ($request->user()->lifeAreas()->count() <= 1) {
-            return back()->with('error', 'You must keep at least one life area.');
+            return back()->with('error', 'حداقل یک حوزه زندگی باید باقی بماند.');
         }
 
         $lifeArea->delete();
 
-        return redirect()->to(route('settings.index').'#life-areas')->with('success', 'Life area deleted.');
+        return redirect()->to(route('settings.index').'#life-areas')->with('success', 'حوزه زندگی حذف شد.');
     }
 
     private function uniqueSlug(int $userId, string $name, ?int $ignoreId = null): string
