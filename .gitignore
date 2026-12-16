@@ -3,6 +3,8 @@
 /public/build
 /public/hot
 /public/storage
+# IRANSansX is a licensed font and is not distributed with this repository.
+/public/fonts
 /storage/*.key
 /storage/pail
 /vendor

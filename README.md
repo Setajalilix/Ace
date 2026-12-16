@@ -78,7 +78,7 @@ Ace brings your day together in one place: daily priorities with the 80/80/80 su
 - **Database:** MySQL 8+ (SQLite in-memory for tests)
 - **Persian calendar:** [`morilog/jalali`](https://github.com/morilog/jalali)
 - **Testing:** PHPUnit 11
-- **Typography:** IRANSansX (bundled in `public/fonts`)
+- **Typography:** IRANSansX (not included in the repository — see [Fonts](#fonts))
 
 ---
 
@@ -186,6 +186,28 @@ The suite covers the core business rules: the 80/80/80 daily success calculation
 ```
 Tests:    17 passed (48 assertions)
 ```
+
+---
+
+## 🔤 Fonts
+
+The UI uses the **IRANSansX** font family, which is **not distributed with this repository** for licensing reasons (`public/fonts` is git-ignored). To render the interface exactly as shown in the screenshots, obtain the font from its official source and place the regular `.TTF` files in `public/fonts/` with the expected names:
+
+```
+public/fonts/
+├── IRANSANSXFANUM-THIN.TTF
+├── IRANSANSXFANUM-ULTRALIGHT.TTF
+├── IRANSANSXFANUM-LIGHT.TTF
+├── IRANSANSXFANUM-REGULAR.TTF
+├── IRANSANSXFANUM-MEDIUM.TTF
+├── IRANSANSXFANUM-DEMIBOLD.TTF
+├── IRANSANSXFANUM-BOLD.TTF
+├── IRANSANSXFANUM-EXTRABOLD.TTF
+├── IRANSANSXFANUM-HEAVY.TTF
+└── IRANSANSXFANUM-BLACK.TTF
+```
+
+Without them the app still works and falls back to the system font.
 
 ---
 
